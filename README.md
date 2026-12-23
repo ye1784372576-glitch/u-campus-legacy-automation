@@ -1,10 +1,38 @@
 # U 校园老平台（Unipus）｜课程自动化项目
 
-## 使用前先看
+这个项目把 U 校园老平台的课程数据、单元成绩和自动化脚本放在一个仓库里。想理解项目用途，可以先看成绩看板和目录说明。仓库还包含会联网、写入学习记录的功能，请先确认课程和平台是否允许。
+
+## 从成绩看板理解项目
+
+看板把一条成绩拆成项目、类型、单元和得分。下面是**虚构示例**，仅用于解释字段。
+
+| 项目 | 类型 | 单元 | 得分 |
+| --- | --- | --- | --- |
+| Listening A | 听力 | Unit 1 | 8 |
+| Reading B | 阅读 | Unit 2 | 9 |
+
+看某个单元时，先核对单元和题型，再查看对应项目。不同题目的满分和权重可能不同，不能直接把两行数字平均后当作课程总评。成绩以学校或平台的正式记录为准。
+
+## 按目的选入口
+
+| 想了解什么 | 推荐阅读 |
+| --- | --- |
+| 成绩如何展示 | [看板页面](dashboard.html) 和 [数据整理](dashboard_data.py) |
+| 代码按什么功能组织 | 本页的「目录结构」，包含课程、检查、看板与维护模块 |
+| 为何同一项目出现多种环境 | Python 与浏览器模块承担不同工作，Windows 启动文件还有系统依赖 |
+
+## 环境和常见误解
 
 本项目面向 U 校园老平台，包含联网操作，可能改变课程记录。仅阅读文档无需安装软件。
 
 现有文档列出的环境包括 Python 3.10 及以上版本。部分脚本依赖 Node.js、Edge 和 Windows 本机组件。YourUser 是脱敏占位符，部分脚本含机器相关路径，不能保证下载后直接运行。请勿提交账号配置、浏览器数据、日志或录音。
+
+- **需要运行程序才能看懂目录吗？** 不需要。GitHub 上可以直接阅读 README 和源码，Code → Download ZIP 下载后也能离线阅读。
+- **为什么下载后看不到自己的成绩？** 下载得到的是代码。个人记录不包含在仓库里，看板页面本身也不等于已经载入数据。
+- **能否用于其他平台版本？** 这里讨论的是老平台。相似的课程名称不能证明页面、数据字段或行为一致。
+- **反馈问题前要检查什么？** 请用虚构数据描述问题。截图要遮住姓名、学校、班级、学号、成绩和本地路径，避免上传原始日志。
+
+---
 
 > 本版本禁止 Anthropic 及其关联方使用，也禁止为其模型训练、微调、蒸馏或评估提供本项目材料。详见 [LICENSE](LICENSE) 和 [基础条款](POLYFORM.txt)。
 
@@ -318,10 +346,6 @@ powershell -NoProfile -ExecutionPolicy Bypass -File scripts\smoke-test.ps1 -Inst
 
 变量中的真实账号别名、手机号、用户 ID、个人成绩与路径已替换为占位符；本地账号目录、cookie、运行日志与快照由 `.gitignore` 排除。
 
-## 许可
-
-本项目采用自定义非商业许可及 No Claude 限制，详见 [LICENSE](LICENSE)、[基础条款](POLYFORM.txt) 与 [NOTICE](NOTICE)。
-
 ## 协议
 
 本项目采用 [自定义非商业许可（含 No Claude 条款）](LICENSE)（非商业许可）：
@@ -342,5 +366,3 @@ powershell -NoProfile -ExecutionPolicy Bypass -File scripts\smoke-test.ps1 -Inst
 
 - [Zzj-klwgxdz/UnipusAI](https://github.com/Zzj-klwgxdz/UnipusAI)：`x-annotator-auth-token` 的签发算法与参数最初由该项目公开，本仓库只是重新实现了 Python 版。
 - [YSJohnson/UnipusAI-Helper](https://github.com/YSJohnson/UnipusAI-Helper)：AI 版（`uai.unipus.cn`）的另一条路线，与本项目互补。
-
-
