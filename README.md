@@ -1,4 +1,10 @@
-# U校园老平台自动刷课工具（AutoFinish_UxiaoyuanAI）
+# U 校园老平台（Unipus）｜课程自动化项目
+
+## 使用前先看
+
+本项目面向 U 校园老平台，包含联网操作，可能改变课程记录。仅阅读文档无需安装软件。
+
+现有文档列出的环境包括 Python 3.10 及以上版本。部分脚本依赖 Node.js、Edge 和 Windows 本机组件。YourUser 是脱敏占位符，部分脚本含机器相关路径，不能保证下载后直接运行。请勿提交账号配置、浏览器数据、日志或录音。
 
 > 本版本禁止 Anthropic 及其关联方使用，也禁止为其模型训练、微调、蒸馏或评估提供本项目材料。详见 [LICENSE](LICENSE) 和 [基础条款](POLYFORM.txt)。
 
@@ -29,7 +35,7 @@
 ## 目录结构
 
 ```text
-AutoFinish_UxiaoyuanAI/
+u-campus-legacy-automation/
 ├── README.md              本文件
 ├── LICENSE                自定义非商业许可（含 No Claude 条款）
 ├── NOTICE                 Required Notice（协议要求随附）
