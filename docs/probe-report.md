@@ -109,7 +109,7 @@ GET https://ucontent.unipus.cn/ucampus/course/api/answerRecord/status?courseId=c
 `/course/api/v3/content/...` 返回的 `content` 形如 `unipus.<hex>`，解密方式（前端 JS 里同一套）：
 
 ```
-key = ("1a2b3c4d" + str(k))     # k 由接口返回，实测 k = "20261018"，正好 16 字节
+key = ("1a2b3c4d" + str(k))     # k 由接口返回，实测 k = "<ID>"，正好 16 字节
 AES-ECB / ZeroPadding → JSON
 ```
 

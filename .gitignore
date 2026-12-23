@@ -48,3 +48,17 @@ reports/
 .idea/
 .DS_Store
 Thumbs.db
+
+# 本地运行快照 / 临时探测产物（可能含账号与学习记录）
+*.bak-*
+_*_[0-9]*.json
+_oral_leaves.json
+_oral_urls*.json
+_plan*.json
+_plan.txt
+_exp.txt
+_loc.json
+_multi.json
+dashboard.json
+accounts/_*.json
+accounts/*.log

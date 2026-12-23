@@ -3,9 +3,9 @@
 """add_account.py —— 加一个账号（只加数据目录和计划任务，代码全共用）。
 
 用法：
-  python add_account.py acc2                          # 只建目录（配置从 student 复制，改账号密码自己填）
-  python add_account.py acc2 --user 138xxxxxxxx --pass xxxx
-  python add_account.py acc2 --user ... --pass ... --tasks   # 顺便注册计划任务
+  python add_account.py me                          # 只建目录（配置从 me 复制，改账号密码自己填）
+  python add_account.py me --user 138xxxxxxxx --pass xxxx
+  python add_account.py me --user ... --pass ... --tasks   # 顺便注册计划任务
 
 做三件事：
   1. 建 accounts/<alias>/，生成 配置我运行我.py（从默认账号复制，替换 ACCOUNT_USERNAME/PASSWORD）
@@ -26,9 +26,9 @@ PY = os.path.join(HERE, ".venv", "Scripts", "python.exe")
 
 
 def template_config():
-    src = os.path.join(BASE, "student", "配置我运行我.py")
+    src = os.path.join(BASE, "me", "配置我运行我.py")
     if not os.path.exists(src):
-        raise SystemExit("找不到模板配置：accounts/student/配置我运行我.py")
+        raise SystemExit("找不到模板配置：accounts/me/配置我运行我.py")
     with open(src, encoding="utf-8-sig") as f:
         return f.read()
 
@@ -62,10 +62,10 @@ def verify(alias):
 
 def offset_minutes(alias):
     """主号占整点，其它账号按字母序错开 10 分钟（10/20/30…），避免同账号时间撞车。"""
-    if alias == "student":
+    if alias == "me":
         return 0
     names = sorted(n for n in os.listdir(BASE)
-                   if os.path.isdir(os.path.join(BASE, n)) and n not in ("student", "example"))
+                   if os.path.isdir(os.path.join(BASE, n)) and n not in ("me", "example"))
     idx = names.index(alias) if alias in names else len(names)
     return 10 * (idx + 1)
 
@@ -101,7 +101,7 @@ def main():
 
     if not re.fullmatch(r"[a-z0-9_]{2,20}", args.alias):
         raise SystemExit("别名只能是 2-20 位小写字母/数字/下划线")
-    if args.alias in ("student", "acc2"):
+    if args.alias in ("me", "me"):
         print(f"[注意] {args.alias} 已存在，只更新配置/任务")
 
     existing = os.path.join(BASE, args.alias, "配置我运行我.py")

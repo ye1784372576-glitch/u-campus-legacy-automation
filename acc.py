@@ -11,9 +11,9 @@
     accounts/<alias>/hang_log.jsonl     挂机账
 
 用法（三种等价）：
-    python run_week.py --account acc2 --count 11
-    set UACC=acc2 && python run_week.py --count 11
-    （不传 = 默认账号 student，兼容旧计划任务）
+    python run_week.py --account me --count 11
+    set UACC=me && python run_week.py --count 11
+    （不传 = 默认账号 me，兼容旧计划任务）
 
 账号别名只认 accounts/ 下的目录名，纯 ASCII，别用中文。
 """
@@ -24,11 +24,11 @@ HERE = os.path.dirname(os.path.abspath(__file__))
 
 
 def _default_alias():
-    """默认账号：本机有 student 就用它（不破坏已注册的计划任务）；
+    """默认账号：本机有 me 就用它（不破坏已注册的计划任务）；
     否则：只有唯一一个账号目录就用它，一个都没有就用 me。"""
     base = os.path.join(HERE, "accounts")
-    if os.path.isdir(os.path.join(base, "student")):
-        return "student"
+    if os.path.isdir(os.path.join(base, "me")):
+        return "me"
     try:
         names = [n for n in os.listdir(base)
                  if os.path.isdir(os.path.join(base, n)) and n != "example"]

@@ -4,9 +4,13 @@
 
 用法：
     python dashboard_data.py              # 全部账号
-    python dashboard_data.py student   # 只采一个
+    python dashboard_data.py me   # 只采一个
 """
-import json, os, sys, datetime as dt, traceback
+import datetime as dt
+import json
+import os
+import sys
+import tempfile
 
 HERE = os.path.dirname(os.path.abspath(__file__))
 os.chdir(HERE)
@@ -15,7 +19,7 @@ sys.path.insert(0, HERE)
 import acc
 import run_week as rw
 
-CUR = os.environ.get("UCUR", "")   # 本班 curriculaId：从课程页 URL 里抄，或用环境变量 UCUR
+CUR = "230414"
 LABEL = {
     "objectivesimple_course": "单选", "objectivesimple_scoop_course": "填空",
     "objectivesone_course": "多选", "objectivesimpleselect_course": "下拉",
@@ -29,9 +33,7 @@ LABEL = {
 def all_aliases():
     base = os.path.join(HERE, "accounts")
     return sorted([n for n in os.listdir(base)
-                   if os.path.isdir(os.path.join(base, n))
-                   and not n.startswith("_")
-                   and n != "example"])      # 模板目录，不是真实账号
+                   if os.path.isdir(os.path.join(base, n)) and not n.startswith("_")])
 
 
 def grade(r):
@@ -62,27 +64,11 @@ def grade(r):
                 "secs": 0, "courseRaw": None}
 
 
-def _load_required_map(path="_required_map.json"):
-    """读必修名单。缺失时给出可执行提示，而不是抛 FileNotFoundError。
-
-    这个文件是**按账号**生成的（每人的课程 leaf 和必修口径不同），所以不随仓库发布。
-    生成方式：python _probe_required_map.py
-    """
-    if not os.path.exists(path):
-        sys.stderr.write(
-            f"缺少 {path}\n"
-            "  它是按账号生成的必修名单，不随仓库发布。先生成它：\n"
-            "      python _probe_required_map.py\n"
-        )
-        sys.exit(2)
-    return json.load(open(path, encoding="utf-8"))
-
-
 def collect(alias):
     os.environ["UACC"] = alias
     r = rw.Runner()
     r.login()
-    req = [x for x in _load_required_map() if x.get("required")]
+    req = [x for x in json.load(open("_required_map.json", encoding="utf-8")) if x.get("required")]
     items = []
     for i, x in enumerate(req, 1):
         try:
@@ -112,6 +98,19 @@ def collect(alias):
     }
 
 
+def write_snapshot(data):
+    pending = None
+    try:
+        with tempfile.NamedTemporaryFile(mode="w", encoding="utf-8", dir=HERE,
+                                         prefix=".dashboard-", suffix=".tmp", delete=False) as stream:
+            pending = stream.name
+            json.dump(data, stream, ensure_ascii=False)
+        os.replace(pending, os.path.join(HERE, "dashboard.json"))
+    finally:
+        if pending and os.path.exists(pending):
+            os.unlink(pending)
+
+
 def main():
     want = sys.argv[1:] if len(sys.argv) > 1 else all_aliases()
     accounts = {}
@@ -124,12 +123,14 @@ def main():
             print(f"[!!] {a} 失败：{str(e)[:120]}", file=sys.stderr, flush=True)
     ts = dt.datetime.now().strftime("%Y-%m-%d %H:%M:%S")
     data = {"ts": ts, "accounts": accounts}
-    with open(os.path.join(HERE, "dashboard.json"), "w", encoding="utf-8") as f:
-        json.dump(data, f, ensure_ascii=False)
+    if not accounts or all("error" in account for account in accounts.values()):
+        print("没有采集到可用数据，已保留上一次快照。", file=sys.stderr)
+        return 1
+    write_snapshot(data)
     print(json.dumps({a: {k: accounts[a].get(k) for k in ("done", "full", "zero", "mean")}
                       for a in accounts}, ensure_ascii=False))
     print(json.dumps({a: accounts[a].get("grade", {}).get("total") for a in accounts}, ensure_ascii=False))
 
 
 if __name__ == "__main__":
-    main()
+    sys.exit(main())

@@ -2,7 +2,7 @@
 # -*- coding: utf-8 -*-
 """mark_pending.py —— 把「要真人发声 / 要真文件」的必修题登记为待办并先跳过。
 
-用法：.venv\\Scripts\\python.exe -u -X utf8 mark_pending.py --account student
+用法：.venv\\Scripts\\python.exe -u -X utf8 mark_pending.py --account me
 
 做三件事：
   1. 从 _required_map.json 里挑出必修、且脚本做不了的（presentation / multimedia_upload）
@@ -25,21 +25,6 @@ ADIR = acc.acc_dir(ALIAS)
 
 MANUAL_BASES = {"presentation", "multimedia_upload", "roleplay", "roleplay_old",
                 "sentencerecord", "scoopforsentencesrecord_course"}
-def _load_required_map(path="_required_map.json"):
-    """读必修名单。缺失时给出可执行提示，而不是抛 FileNotFoundError。
-
-    这个文件是**按账号**生成的（每人的课程 leaf 和必修口径不同），所以不随仓库发布。
-    生成方式：python _probe_required_map.py
-    """
-    if not os.path.exists(path):
-        sys.stderr.write(
-            f"缺少 {path}\n"
-            "  它是按账号生成的必修名单，不随仓库发布。先生成它：\n"
-            "      python _probe_required_map.py\n"
-        )
-        sys.exit(2)
-    return json.load(open(path, encoding="utf-8"))
-
 WHY = "待人工：需真实录音/文件（2026-10-24 决定先跳过，先走时长+其余必修）"
 
 
@@ -48,7 +33,7 @@ def main():
     ap.add_argument("--account", default=None)
     args = ap.parse_args()
 
-    req = _load_required_map(os.path.join(HERE, "_required_map.json"))
+    req = json.load(open(os.path.join(HERE, "_required_map.json"), encoding="utf-8"))
     sp = os.path.join(ADIR, "state_done.json")
     st = json.load(open(sp, encoding="utf-8"))
     done = st.setdefault("done", {})

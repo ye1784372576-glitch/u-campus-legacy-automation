@@ -300,6 +300,22 @@ powershell -NoProfile -ExecutionPolicy Bypass -File scripts\smoke-test.ps1 -Inst
 
 **我只有接口流需求，能不装 Node 吗？** 能。Node 只被 `browser/` 页面流用到，接口流纯 Python。
 
+
+## 本次补齐的通用能力
+
+本版本补齐了本地开发中的通用逻辑（不含任何真实账号、Cookie、Token、学习记录或成绩快照）：
+
+- **会话复用与账号驱动调度**：`cdp_grab_cookies.mjs`、`grab_when_free.py`、`check_new_accounts.py`、`hang_after_tasks.py`、`tasks_after_hang.py`、`marathon.py`、`quiet_ocs.py`。
+- **题目抓取与答案回填**：`extra_text.py`、`extra_magic.py`、`extra_all.py`、`fill_manual.py`、`mark_pending.py`、`probe_report.md` 以及 `_probe_*.py`、`_oral_*.mjs` 等探测/回放脚本。
+- **口语录音注入**：`_vm_hook.js`、`_oral_vmic.mjs`、`_oral_tts.mjs`、`play_oral.py`、`play_seq.py`、`set-default-audio.ps1`、`口语虚拟麦克风方案.md`。
+- **看板与维护**：`dashboard*.py/.js/.html`、`刷新看板.bat`、`运行.cmd`、`make_package.py`。
+
+变量中的真实账号别名、手机号、用户 ID、个人成绩与路径已替换为占位符；本地账号目录、cookie、运行日志与快照由 `.gitignore` 排除。
+
+## 许可
+
+本项目采用自定义非商业许可及 No Claude 限制，详见 [LICENSE](LICENSE)、[基础条款](POLYFORM.txt) 与 [NOTICE](NOTICE)。
+
 ## 协议
 
 本项目采用 [自定义非商业许可（含 No Claude 条款）](LICENSE)（非商业许可）：

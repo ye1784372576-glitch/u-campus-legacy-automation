@@ -28,7 +28,7 @@ def _aliases():
                 out.append(d)
     except OSError:
         pass
-    out.sort(key=lambda a: (a != "student", a))
+    out.sort(key=lambda a: (a != "me", a))
     return out
 
 
@@ -114,7 +114,7 @@ def start_alias(alias):
     表现成看门狗每 2 分钟「拉起→失败」无限循环，号白停一整夜。
     直接 Popen + stdout=文件 没有这层解析，实测 node/Edge 子进程照常起来。
     """
-    if alias == "acc5":
+    if alias == "me":
         tail = ["--minutes", "540"]
     else:
         tail = ["--target-24h", "--max-minutes", "600"]

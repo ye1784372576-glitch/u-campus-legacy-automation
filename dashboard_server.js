@@ -9,6 +9,7 @@ const pages = new Map([
 ]);
 
 http.createServer((req, res) => {
+  res.setHeader("X-Uxiaoyuan-Dashboard", "1");
   res.setHeader("Cache-Control", "no-store");
   res.setHeader("X-Content-Type-Options", "nosniff");
   const page = pages.get(req.url.split("?")[0]);

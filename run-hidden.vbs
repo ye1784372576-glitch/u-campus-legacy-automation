@@ -8,7 +8,7 @@
 '
 ' USAGE
 '   wscript.exe run-hidden.vbs "<exe-or-cmd>" ["<arg>" ...]
-'   Example: wscript.exe run-hidden.vbs "<repo>\run_hang.cmd" student 90
+'   Example: wscript.exe run-hidden.vbs "D:\...\run_hang.cmd" me 90
 '
 ' NOTES
 '   - Arguments containing spaces are quoted automatically.

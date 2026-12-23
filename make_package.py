@@ -5,9 +5,12 @@
 做四件事：复制共用代码 → 生成 accounts/example 模板 → 写三份说明 → 自检无凭证后压缩。
 用法：python make_package.py
 """
+import ast
 import os
 import hashlib
-import shutil
+import stat
+import tempfile
+from pathlib import Path
 import sys
 import zipfile
 
@@ -25,12 +28,11 @@ SCRIPTS = [
     "progress_report.py", "audit_progress.py", "rebuild_state.py", "analyze_skipped.py",
     # 口语素材
     "oral_prep.py", "tts_oral.ps1",
-    # 诊断（在 docs/ 下，见 SCRIPTS_DOCS）
+    # 诊断
     "probe_unipus_old.py",
+    # 分类表（同课程可直接用；别的课程要重跑 analyze_skipped.py）
+    "_skiptypes.json",
 ]
-
-# 可选文件：缺了不算失败（按账号生成的数据，不随仓库发布）
-OPTIONAL = ["_skiptypes.json"]
 
 KNOWN_FINGERPRINTS = {
     3: {
@@ -76,9 +78,9 @@ TEMPLATE_CFG = '''# 账号配置：每个账号一份，放在 accounts/<别名>
 ACCOUNT_USERNAME = ""      # U校园账号（手机号）
 ACCOUNT_PASSWORD = ""      # 密码
 
-# ---- 可选：只有课程不是「新视野视听说1 / classId=0000000」时才需要填 ----
+# ---- 可选：只有课程不是「新视野视听说1 / classId=1063529」时才需要填 ----
 # COURSE_KEY = "course-v1:Unipus+nhce_3_vls_1_sz+2021_08"
-# CLASS_ID = "0000000"
+# CLASS_ID = "1063529"
 
 # ---- 可选：平台没给参考答案的简答，要 AI 现写时才填 ----
 # AI_API_KEY = ""
@@ -88,11 +90,10 @@ ACCOUNT_PASSWORD = ""      # 密码
 
 HUMAN_MD = """# 怎么用（最省事：一句话丢给 DSH）
 
-把下面两句发给 DSH（路径和账号换成你自己的）：
+把下面的安装路径发给 DSH。账号和密码仅在本地填写。
 
 ```text
 帮我装 U校园自动做课工具，压缩包在 <zip 的完整路径>
-我的账号：<手机号>   密码：<密码>
 ```
 
 DSH 会照「给DSH的说明.md」做完：解压 → 建账号目录 → 登录体检 → 跑一轮 → 注册每周任务。
@@ -103,7 +104,7 @@ DSH 会照「给DSH的说明.md」做完：解压 → 建账号目录 → 登录
 |---|---|---|
 | zip 路径 | ✅ 必需 | 把 zip 拖进聊天框就有路径 |
 | U校园账号 + 密码 | ✅ 必需 | 走 SSO 登录 |
-| 课程 key / 班级 id | ⭕ 可选 | **不是**「新视野视听说1 / 0000000」才需要填 |
+| 课程 key / 班级 id | ⭕ 可选 | **不是**「新视野视听说1 / 1063529」才需要填 |
 | AI_API_KEY | ⭕ 可选 | 只有要让 AI 现写"平台没给答案的简答"时才需要 |
 | 浏览器 cURL | ⭕ 可选 | 只在 SSO 被验证码（1506）拦住时才需要 |
 | 代理 / VPN | ❌ 不需要 | 直连即可 |
@@ -265,61 +266,80 @@ rem 6) 注册每周自动任务
 """
 
 
+def is_reparse_point(path):
+    return bool(getattr(path.lstat(), "st_file_attributes", 0) & stat.FILE_ATTRIBUTE_REPARSE_POINT) if path.exists() else False
+
+
 def main():
-    if os.path.isdir(OUT):
-        shutil.rmtree(OUT)
-    os.makedirs(OUT)
-    missing = []
-    for f in SCRIPTS + OPTIONAL:
-        src = os.path.join(HERE, f)
-        if not os.path.exists(src):
-            src = os.path.join(HERE, "docs", f)     # 技术笔记类文件放在 docs/ 下
-        if not os.path.exists(src):
-            if f in OPTIONAL:
-                print("-- 跳过可选文件（按账号生成）：", f)
-                continue
-            missing.append(f)
+    # Validate the exact bytes before writing anything to the export directory.
+    contents = {}
+    for name in [*SCRIPTS, "LICENSE"]:
+        try:
+            contents[name] = Path(HERE, name).read_bytes()
+        except OSError:
+            print("无法读取打包文件：", name)
+            return 1
+    contents.update({
+        "accounts/example/配置我运行我.py": TEMPLATE_CFG.encode(),
+        "accounts/example/state_done.json": b'{"done": {}, "skip": {}}\n',
+        "accounts/example/reports/.keep": b"",
+        "一句话说明.md": HUMAN_MD.encode(),
+        "给DSH的说明.md": DSH_MD.encode(),
+        "手动版说明.md": PKG_README.encode(),
+    })
+    for name, payload in contents.items():
+        try:
+            sensitive = contains_sensitive_text(payload.decode("utf-8-sig"))
+        except UnicodeError:
+            print("文件无法完整扫描：", name)
+            return 1
+        if sensitive:
+            print("发现敏感内容，已中止导出：", name)
+            return 1
+
+    missing_modules = set()
+    for name in SCRIPTS:
+        if not name.endswith(".py"):
             continue
-        shutil.copy2(src, os.path.join(OUT, f))
-    if missing:
-        print("!! 缺文件：", missing)
+        for node in ast.walk(ast.parse(contents[name], filename=name)):
+            if isinstance(node, ast.Import):
+                modules = [alias.name for alias in node.names]
+            elif isinstance(node, ast.ImportFrom) and node.module:
+                modules = [node.module]
+            else:
+                continue
+            for module in modules:
+                filename = module.split(".")[0] + ".py"
+                if Path(HERE, filename).is_file() and filename not in contents:
+                    missing_modules.add(filename)
+    if missing_modules:
+        print("打包清单缺少本地依赖，已停止导出：", ", ".join(sorted(missing_modules)))
         return 1
 
-    ex = os.path.join(OUT, "accounts", "example")
-    os.makedirs(ex, exist_ok=True)
-    open(os.path.join(ex, "配置我运行我.py"), "w", encoding="utf-8").write(TEMPLATE_CFG)
-    open(os.path.join(ex, "state_done.json"), "w", encoding="utf-8").write('{\n "done": {},\n "skip": {}\n}\n')
-    os.makedirs(os.path.join(ex, "reports"), exist_ok=True)
-    open(os.path.join(ex, "reports", ".keep"), "w").write("")
-
-    open(os.path.join(OUT, "一句话说明.md"), "w", encoding="utf-8").write(HUMAN_MD)
-    open(os.path.join(OUT, "给DSH的说明.md"), "w", encoding="utf-8").write(DSH_MD)
-    open(os.path.join(OUT, "手动版说明.md"), "w", encoding="utf-8").write(PKG_README)
-    shutil.copy2(os.path.join(HERE, "LICENSE"), os.path.join(OUT, "LICENSE"))
-
-    bad = []
-    for root, _, files in os.walk(OUT):
-        for f in files:
-            p = os.path.join(root, f)
-            try:
-                with open(p, encoding="utf-8-sig") as stream:
-                    sensitive = contains_sensitive_text(stream.read())
-            except (OSError, UnicodeError):
-                print("!! 文件无法完整扫描，已中止压缩：", os.path.relpath(p, OUT))
+    destination = Path(OUT)
+    destination.parent.mkdir(parents=True, exist_ok=True)
+    # Never recursively remove a previous export: it may contain user-added files.
+    if destination.is_symlink() or is_reparse_point(destination):
+        print("导出目录指向其他位置，已停止。")
+        return 1
+    if destination.exists():
+        for existing in destination.rglob("*"):
+            if (existing.is_symlink() or is_reparse_point(existing) or
+                    (existing.is_file() and existing.relative_to(destination).as_posix() not in contents)):
+                print("旧导出目录含额外文件，请先移走该目录。")
                 return 1
-            if sensitive:
-                bad.append(os.path.relpath(p, OUT))
-    if bad:
-        print("!! 发现敏感内容，已中止压缩：")
-        for filename in bad:
-            print("   ", filename)
-        return 1
-
-    with zipfile.ZipFile(ZIP, "w", zipfile.ZIP_DEFLATED) as z:
-        for root, _, files in os.walk(OUT):
-            for f in files:
-                p = os.path.join(root, f)
-                z.write(p, os.path.join("UxiaoyuanKit", os.path.relpath(p, OUT)))
+    with tempfile.TemporaryDirectory(dir=destination.parent) as temp:
+        archive = Path(temp, "bundle.zip")
+        with zipfile.ZipFile(archive, "w", zipfile.ZIP_DEFLATED) as z:
+            for name, payload in contents.items():
+                z.writestr("UxiaoyuanKit/" + name, payload)
+        for name, payload in contents.items():
+            target = destination / name
+            target.parent.mkdir(parents=True, exist_ok=True)
+            pending = Path(temp, "pending")
+            pending.write_bytes(payload)
+            os.replace(pending, target)
+        os.replace(archive, ZIP)
     print(f"打包完成：{ZIP}（{os.path.getsize(ZIP)} 字节，{len(SCRIPTS)} 个脚本）")
     for f in sorted(os.listdir(OUT)):
         print("  ", f)

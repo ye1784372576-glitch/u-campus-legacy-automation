@@ -18,7 +18,7 @@ if not ALIAS:
     print(json.dumps({"error": "no UACC"}))
     raise SystemExit(0)
 
-CUR = os.environ.get("UCUR", "")   # 本班 curriculaId：从课程页 URL 里抄，或用环境变量 UCUR
+CUR = "230414"
 out = {"account": ALIAS, "ok": False, "error": ""}
 
 try:

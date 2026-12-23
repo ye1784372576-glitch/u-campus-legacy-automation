@@ -26,21 +26,16 @@ import urllib.request
 
 HERE = os.path.dirname(os.path.abspath(__file__))
 os.chdir(HERE)
-SKIP_DIRS = {"example"}      # accounts/example 是配置模板，不是真实账号
-
-
 def _aliases():
     """扫 accounts/ 下带配置文件的目录 —— 新加的号自动被自检覆盖。"""
     out = []
     try:
         for d in os.listdir(os.path.join(HERE, "accounts")):
-            if d in SKIP_DIRS:          # 模板/缓存目录不算账号
-                continue
             if os.path.exists(os.path.join(HERE, "accounts", d, "配置我运行我.py")):
                 out.append(d)
     except OSError:
         pass
-    out.sort(key=lambda a: (a != "student", a))
+    out.sort(key=lambda a: (a != "me", a))
     return out
 
 
@@ -158,7 +153,7 @@ def check_openids():
 def check_token():
     try:
         import annotator
-        oid_file = os.path.join("accounts", "student", "openid.txt")
+        oid_file = os.path.join("accounts", "me", "openid.txt")
         if not os.path.exists(oid_file):
             warn("自签 token", "没有 openid，跳过")
             return
@@ -251,7 +246,7 @@ def check_dashboard():
         else:
             warn("看板 8777", f"HTTP {code}")
     except Exception as e:
-        bad("看板 8777", f"打不开：{str(e)[:50]}", "python dashboard.py（看板是可选的，不影响刷课）")
+        bad("看板 8777", f"打不开：{str(e)[:50]}", "双击 Startup 里的 UxiaoyuanDashboard.lnk")
 
 
 # ---------- 10. 磁盘 ----------

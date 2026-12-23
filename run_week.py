@@ -64,7 +64,7 @@ def _cfg_overrides(path):
 
 _O = _cfg_overrides(CFG) if os.path.exists(CFG) else {}
 COURSE = _O.get("COURSE_KEY") or "course-v1:Unipus+nhce_3_vls_1_sz+2021_08"
-CLASS_ID = str(_O.get("CLASS_ID") or "0000000")
+CLASS_ID = str(_O.get("CLASS_ID") or "1063529")
 
 # 只做这些模板
 OBJECTIVE_BASES = {
@@ -95,14 +95,6 @@ SKIP_REASON = {
 
 
 def load_creds():
-    if not os.path.exists(CFG):
-        sys.stderr.write(
-            f"缺少账号配置：{CFG}\n"
-            "  从模板复制一份再填账号密码：\n"
-            f"      copy accounts\\example\\配置我运行我.py {CFG}\n"
-            "  或者用向导：python setup_wizard.py\n"
-        )
-        sys.exit(2)
     with open(CFG, encoding="utf-8-sig") as f:
         tree = ast.parse(f.read())
     v = {}

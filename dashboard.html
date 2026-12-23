@@ -72,8 +72,7 @@ tr:hover td{background:#161b22}
   <div class="foot">只读快照 · 数据直连平台接口 · <span id="cd">-</span></div>
 </div>
 <script>
-var D=null, SEL=null, F={u:"all",k:"all"}, AUTO=true, LEFT=600, TIMER=null;
-var KIND_ORDER=["纯内容","词汇卡","出口问卷","口语-presentation","单选","填空","多选","排序","写作","音视频上传","其他"];
+var D=null, SEL=null, AUTO=true, LEFT=600, loadId=0;
 function escapeHtml(value){
   return String(value).replace(/[&<>"']/g, function(c){
     return {"&":"&amp;", "<":"&lt;", ">":"&gt;", '"':"&quot;", "'":"&#39;"}[c];
@@ -131,10 +130,18 @@ function renderDetail(A){
   });
   return h+"</tbody></table></div>";
 }
-function load(){
-  return fetch("dashboard.json?t="+Date.now()).then(function(r){return r.json()}).then(function(j){D=j;render();return j}).catch(function(e){
-    document.getElementById("sub").textContent="加载失败："+e.message;
-  });
+async function load(){
+  const id = ++loadId;
+  try {
+    const response = await fetch("dashboard.json", {cache: "no-store"});
+    if (!response.ok) throw new Error("HTTP " + response.status);
+    const snapshot = await response.json();
+    if (!snapshot || !snapshot.accounts || typeof snapshot.accounts !== "object" ||
+        Array.isArray(snapshot.accounts)) throw new Error("快照缺少账号列表");
+    if (id === loadId) { D=snapshot; render(); }
+  } catch (error) {
+    if (id === loadId) document.getElementById("sub").textContent="加载失败："+error.message;
+  }
 }
 function showCountdown(){
   document.getElementById("cd").textContent=AUTO?("下次刷新 "+Math.floor(LEFT/60)+":"+String(LEFT%60).padStart(2,"0")):"自动刷新已关闭";
@@ -150,7 +157,7 @@ document.addEventListener("click",function(e){
   if(e.target.id==="refresh"){LEFT=600;showCountdown();load();return}
   if(e.target.id==="auto"){AUTO=!AUTO;e.target.classList.toggle("on",AUTO);e.target.textContent=AUTO?"自动 10 分钟":"已暂停自动";showCountdown();return}
 });
-load().then(function(){showCountdown();TIMER=setInterval(tick,1000)});
+load().then(function(){showCountdown();setInterval(tick,1000)});
 </script>
 </body>
 </html>

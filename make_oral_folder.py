@@ -6,7 +6,7 @@
   ① presentation（10 个必修）：accounts/<alias>/oral/*.md（含平台自带范文）
   ② 跟读 sentencesforrecord（20 个必修）：现场从内容接口取原文
 
-用法：python make_oral_folder.py [alias=student] [--out 桌面目录名]
+用法：python make_oral_folder.py [alias=me] [--out 桌面目录名]
 """
 import argparse
 import json
@@ -20,7 +20,7 @@ os.chdir(HERE)
 sys.path.insert(0, HERE)
 
 ap = argparse.ArgumentParser()
-ap.add_argument("alias", nargs="?", default="student")
+ap.add_argument("alias", nargs="?", default="me")
 ap.add_argument("--out", default=None)
 args = ap.parse_args()
 

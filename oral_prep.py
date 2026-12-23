@@ -3,7 +3,7 @@
 """oral_prep.py —— 把必修口语题（presentation）平台自带的参考稿抽出来，供跟读/照念。
 
 用法：
-  .venv\\Scripts\\python.exe -u -X utf8 oral_prep.py --account student
+  .venv\\Scripts\\python.exe -u -X utf8 oral_prep.py --account me
 
 产出：accounts/<alias>/oral/<leaf>.md、oral/ALL.md
 （参考稿来自 content 的 analysis 字段——平台自己给的范文，不是我们编的。）

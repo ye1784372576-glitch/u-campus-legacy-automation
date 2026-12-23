@@ -51,7 +51,7 @@ def load_state():
         return {"done": {}, "skip": {}}
 
 
-CUR = os.environ.get("UCUR", "")   # 本班 curriculaId：从课程页 URL 里抄，或用环境变量 UCUR
+CUR = "230414"          # 本班 curriculaId（classId=1063529）
 FULL_SECS = 86400       # 「教程学习时长」满分线：24 小时
 
 
@@ -207,7 +207,7 @@ def main():
         lines.append("```")
         lines.extend(out.strip().splitlines()[-15:])
         lines.append("```")
-    suffix = "" if ALIAS == "student" else f"_{ALIAS}"
+    suffix = "" if ALIAS == "me" else f"_{ALIAS}"
     lines.append(f"下次运行：每周一 {'20:00' if not suffix else '20:10'} 刷课（Uxiaoyuan_Weekly{suffix}）；"
                  f"每周一/三/五 {'19:00' if not suffix else '19:10'} 挂时长 30 分钟（Uxiaoyuan_Hang{suffix}）")
     report = "\n".join(lines) + "\n"

@@ -6,8 +6,8 @@
 分数本来就是 0；所以补文字的目的是把「必修未完成」补上，不是拿分。
 
 用法：
-  set UACC=student && python fill_manual.py            # 跑内置清单
-  set UACC=acc2   && python fill_manual.py
+  set UACC=me && python fill_manual.py            # 跑内置清单
+  set UACC=me   && python fill_manual.py
 """
 import json
 import os

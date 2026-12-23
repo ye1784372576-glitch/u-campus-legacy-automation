@@ -29,7 +29,8 @@ if not os.path.exists(PY):
 FETCH = os.path.join(HERE, "fetch_account.py")
 CACHE = os.path.join(HERE, "accounts", "_dashboard.json")
 
-NAME_MAP = {}   # 别名 -> 显示名，需要中文名自己在这里加
+NAME_MAP = {"me": "使用者", "me": "使用者", "me": "刘宇乐",
+            "me": "吴宇浩", "me": "使用者"}
 
 
 def _aliases():
@@ -38,13 +39,11 @@ def _aliases():
     out = []
     try:
         for d in os.listdir(base):
-            if d == "example":          # 模板目录，不是真实账号
-                continue
             if os.path.exists(os.path.join(base, d, "配置我运行我.py")):
                 out.append(d)
     except OSError:
         pass
-    out.sort(key=lambda a: (a != "student", a))   # 默认账号排最前
+    out.sort(key=lambda a: (a != "me", a))   # 默认账号排最前
     return out
 
 
@@ -279,7 +278,7 @@ def weekly_page():
     cur = course_week(dt.date.today())
     head = "".join(f"<th>{html.escape(n)}<span class='a'>{a}</span></th>" for a, n in ACCOUNTS)
 
-    # 第 1–5 周：人工补录（平台无历史查询；用户口述：默认账号第 5 周开始，前四周 0）
+    # 第 1–5 周：人工补录（平台无历史查询；用户口述：使用者第 5 周开始，前四周 0）
     hist = {}
     for alias, _ in ACCOUNTS:
         try:
@@ -335,7 +334,7 @@ tr.cur td{{background:#16202b}}
 </style></head><body>
 <h1>U校园 · 每周明细</h1>
 <div class="sub">按 2026-2027 秋季学期周（第 1 周 = 09-14 起）· 数字=该周新增学习时长（分钟）· **仅供参考，不构成要求**（真正的结算口径是累计 24 小时） · 上次同步 {upd}</div>
-<div class="sub"><a href="/">← 回总览</a> &nbsp;|&nbsp; 灰色「—」= 该周没有记录 · 第 1–5 周为补录（默认账号第 5 周开始，前四周 0；第 5 周 = 1:48:50 来自 10-24 实测累计）</div>
+<div class="sub"><a href="/">← 回总览</a> &nbsp;|&nbsp; 灰色「—」= 该周没有记录 · 第 1–5 周为补录（使用者第 5 周开始，前四周 0；第 5 周 = 1:48:50 来自 10-24 实测累计）</div>
 <table><thead><tr><th>周</th>{head}</tr></thead><tbody>{''.join(body)}</tbody></table>
 </body></html>"""
 

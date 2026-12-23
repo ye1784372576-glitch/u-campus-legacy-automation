@@ -8,7 +8,7 @@
 
 用法：
     from alock import acct_lock
-    with acct_lock("student", "run"):
+    with acct_lock("me", "run"):
         ...            # 拿不到锁会直接抛 Locked
 
 同一账号不同用途用不同的 name（run / hang / extra），互不干扰。

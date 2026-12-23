@@ -29,7 +29,7 @@ ADIR = acc.acc_dir(ALIAS)
 
 import run_week as rw
 
-CUR = "000000"          # 本班 curriculaId（classId=0000000）
+CUR = "230414"          # 本班 curriculaId（classId=1063529）
 COOKIES = os.path.join(ADIR, "_cookies.json")
 LOG = os.path.join(ADIR, "hang_log.jsonl")
 SYNC_SCRIPT = os.path.join(HERE, "_hb_hang.mjs")
