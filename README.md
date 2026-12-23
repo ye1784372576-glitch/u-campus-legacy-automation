@@ -1,9 +1,12 @@
 # U校园老平台自动刷课工具（AutoFinish_UxiaoyuanAI）
 
+> 本版本禁止 Anthropic 及其关联方使用，也禁止为其模型训练、微调、蒸馏或评估提供本项目材料。详见 [LICENSE](LICENSE) 和 [基础条款](POLYFORM.txt)。
+
+
 > **免责声明（先读这段）**
 > 本项目仅供**个人学习、协议研究与自动化技术交流**使用。使用本工具可能违反 U 校园（Unipus）平台的服务条款，
 > 并可能导致**账号被封禁、成绩被清零**。作者不对任何直接或间接后果负责。
-> **不要**用它代替真实的英语学习，也**不要**用于任何商业目的（见 [LICENSE](LICENSE)，PolyForm Noncommercial 1.0.0）。
+> **不要**用它代替真实的英语学习，也**不要**用于任何商业目的（见 [LICENSE](LICENSE)，自定义非商业许可（含 No Claude 条款））。
 
 ---
 
@@ -28,7 +31,7 @@
 ```text
 AutoFinish_UxiaoyuanAI/
 ├── README.md              本文件
-├── LICENSE                PolyForm Noncommercial License 1.0.0
+├── LICENSE                自定义非商业许可（含 No Claude 条款）
 ├── NOTICE                 Required Notice（协议要求随附）
 ├── .gitignore             挡账号数据 / cookie / venv
 ├── accounts/example/      账号配置模板（真实账号目录不入库）
@@ -299,7 +302,7 @@ powershell -NoProfile -ExecutionPolicy Bypass -File scripts\smoke-test.ps1 -Inst
 
 ## 协议
 
-本项目采用 [PolyForm Noncommercial License 1.0.0](LICENSE)（非商业许可）：
+本项目采用 [自定义非商业许可（含 No Claude 条款）](LICENSE)（非商业许可）：
 
 - ✅ 个人学习、研究、实验、兴趣爱好使用
 - ✅ 教育机构、公益组织、政府机构使用
